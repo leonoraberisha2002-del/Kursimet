@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Agjenda Ime</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Agjenda">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f766e">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --accent: #ccfbf1;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; }
+        header { flex-wrap: wrap; gap: 8px; padding-top: calc(20px + env(safe-area-inset-top, 0px)) !important; background-color: var(--primary); color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+        header .subtitle { font-size: 13px; opacity: 0.9; }
+        .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+        .control-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 24px; display: flex; flex-direction: column; gap: 12px; }
+        .control-card label { font-weight: 600; font-size: 14px; }
+        .date-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .day-badge { background-color: var(--accent); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 13px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-box { background-color: var(--card-bg); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--primary); }
+        .stat-box h3 { margin: 0 0 6px 0; font-size: 12px; color: var(--text-light); text-transform: uppercase; }
+        .stat-box .value { font-size: 22px; font-weight: bold; color: var(--primary); }
+        .card { background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px
