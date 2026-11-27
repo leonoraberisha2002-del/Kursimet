@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gjurmuesi i Kursimeve</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Kursimet">
+    <meta name="theme-color" content="#0d9488">
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --bg-color: #f0fdf4;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #e11d48;
+            --success: #10b981;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: linear-gradient(135deg, #0d9488, #0f766e);
+            color: white;
+            padding: calc(24px + env(safe-area-inset-top, 0px)) 24px 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 { margin: 0 0 6px 0; font-size: 24px; }
+        header p { margin: 0; opacity: 0.9; font-size: 14px; }
+        .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .dash-card { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+        .dash-card h4 { margin: 0 0 8px 0; color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
+        .dash-card .amount { font-size: 24px; font-weight: 700; color: var(--primary-dark); }
+        .goals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .goal-card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color); padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; }
+        .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .goal-title { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+        .goal-target { font-weight: 700; color: var(--primary); }
+        .progress-bar-bg { background-color: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; margin: 12px 0; }
+        .progress-bar-fill { background: linear-gradient(90deg, #10b981, #0d9488); height: 100%; width: 0%; transition: width 0.4s ease; }
+        .goal-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+        .input-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .input-group input { flex: 1; min-width: 80px; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; }
+        .btn { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .btn-danger { background: var(--danger); }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); }
+        .btn:hover { opacity: 0.9; }
+        .add-goal-section { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); margin-top: 32px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+        .add-goal-section h3 { margin-top: 0; margin-bottom: 16px; font-size: 18px; }
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .form-row input { flex: 1; min-width: 120px; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; outline: none; }
+        .actions-bar { margin-top: 24px; text-align: right; }
+        .icon-btn { background: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+        .icon-btn.armed { background: var(--danger); border-color: var(--danger); color: #fff; font-size: 12px; font-weight: 600; }
+        .goal-side { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-cancel { background: #e2e8f0; color: var(--text-color); }
+        .btn-cancel[hidden] { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎯 Gjurmuesi i Synimeve & Kursimeve</h1>
+        <p>Planifiko, shto synime të reja dhe kontrollo kursimet e tua</p>
+    </header>
+
+    <div class="container">
+
+        <div class="dashboard">
+            <div class="dash-card">
+                <h4>Total Synuar</h4>
+                <div class="amount" id="totalTarget">0 €</div>
+            </div>
+            <div class="dash-card">
+                <h4>Total i Kursyer</h4>
+                <div class="amount" id="totalSaved" style="color: #10b981;">0 €</div>
+            </div>
+            <div class="dash-card">
+                <h4>Edhe me Duhen</h4>
+                <div class="amount" id="totalRemaining" style="color: #e11d48;">0 €</div>
+            </div>
+        </div>
+
+        <div class="goals-grid" id="goalsContainer"></div>
+
+        <div class="add-goal-section">
+            <h3 id="formTitle">➕ Shto një Synim të Ri</h3>
+            <div class="form-row">
+                <input type="text" id="newGoalTitle" placeholder="Titulli (p.sh. iPhone 18 Pro Max)">
+                <input type="number" id="newGoalTarget" placeholder="Çmimi total (€)">
+                <input type="number" id="newGoalSaved" placeholder="Kursyer deri tani (€)">
+            </div>
+            <div class="form-row" style="margin-top: 12px;">
+                <button class="btn" id="saveGoalBtn" onclick="saveGoal()">Shto Synimin</button>
+                <button class="btn btn-cancel" id="cancelGoalBtn" onclick="cancelEditGoal()" hidden>Anulo</button>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <button class="btn btn-outline" id="resetAllBtn" onclick="resetAllData()">🔄 Ktheji të Gjitha Kursimet në 0 €</button>
+        </div>
+
+    </div>
+
+    <script>
+        const initialGoals = [
+            { id: 1, title: "🥾 Hiking (5x në vit)", target: 250, saved: 0 },
+            { id: 2, title: "🐎 Kalërim", target: 50, saved: 0 },
+            { id: 3, title: "🏊 Kurs Noti (3 Muaj)", target: 200, saved: 0 },
+            { id: 4, title: "⛷️ Kurs Skijimi", target: 100, saved: 0 },
+            { id: 5, title: "📱 iPhone 17 Pro Max", target: 2000, saved: 0 },
+            { id: 6, title: "💻 Llaptop i Ri", target: 2000, saved: 0 },
+            { id: 7, title: "🇹🇷 Vizitë në Turqi", target: 500, saved: 0 }
+        ];
+
+        let goals = initialGoals;
+        try { goals = JSON.parse(localStorage.getItem('mySavingsGoals')) || initialGoals; } catch(e) {}
+
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        let editGoalId = null, armedDelete = null;
+
+        function renderGoals() {
+            const container = document.getElementById('goalsContainer');
+            container.innerHTML = '';
+            let totalTarget = 0;
+            let totalSaved = 0;
+
+            goals.forEach(goal => {
+                totalTarget += goal.target;
+                totalSaved += goal.saved;
+                const remaining = Math.max(0, goal.target - goal.saved);
+                const percentage = Math.min(100, Math.round((goal.saved / goal.target) * 100));
+
+                const card = document.createElement('div');
+                card.className = 'goal-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="goal-header">
+                            <span class="goal-title">${esc(goal.title)}</span>
+                            <span class="goal-side">
+                                <span class="goal-target">${goal.target} €</span>
+                                <button class="icon-btn" title="Ndrysho" onclick="startEditGoal(${goal.id})">✏️</button>
+                                <button class="icon-btn ${armedDelete === goal.id ? 'armed' : ''}" title="Fshi" onclick="deleteGoal(${goal.id})">${armedDelete === goal.id ? 'Konfirmo' : '🗑️'}</button>
+                            </span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="goal-info">
+                            <span>Kursyer: <strong>${goal.saved} €</strong> (${percentage}%)</span>
+                            <span>Duhen edhe: <strong>${remaining} €</strong></span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="input-${goal.id}" placeholder="€ (+ ose -)">
+                        <button class="btn" onclick="updateMoney(${goal.id})">Ndrysho</button>
+                        <button class="btn btn-danger" onclick="resetGoal(${goal.id})">Kthe në 0</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('totalTarget').innerText = totalTarget + " €";
+            document.getElementById('totalSaved').innerText = totalSaved + " €";
+            document.getElementById('totalRemaining').innerText = (totalTarget - totalSaved) + " €";
+
+            try { localStorage.setItem('mySavingsGoals', JSON.stringify(goals)); } catch(e) {}
+        }
+
+        function updateMoney(id) {
+            const input = document.getElementById(`input-${id}`);
+            const amount = parseFloat(input.value);
+            if (!isNaN(amount)) {
+                const goal = goals.find(g => g.id === id);
+                if (goal) {
+                    goal.saved = Math.max(0, goal.saved + amount);
+                    renderGoals();
+                }
+            }
+        }
+
+        function resetGoal(id) {
+            const goal = goals.find(g => g.id === id);
+            if (goal) {
+                goal.saved = 0;
+                renderGoals();
+            }
+        }
+
+        function startEditGoal(id) {
+            const g = goals.find(x => x.id === id);
+            if (!g) return;
+            editGoalId = id;
+            document.getElementById('newGoalTitle').value = g.title;
+            document.getElementById('newGoalTarget').value = g.target;
+            document.getElementById('newGoalSaved').value = g.saved;
+            document.getElementById('formTitle').innerText = '✏️ Ndrysho synimin';
+            document.getElementById('saveGoalBtn').innerText = 'Ruaj ndryshimet';
+            document.getElementById('cancelGoalBtn').hidden = false;
+            document.getElementById('newGoalTitle').scrollIntoView({behavior: 'smooth', block: 'center'});
+        }
+
+        function cancelEditGoal() {
+            editGoalId = null;
+            ['newGoalTitle', 'newGoalTarget', 'newGoalSaved'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('formTitle').innerText = '➕ Shto një Synim të Ri';
+            document.getElementById('saveGoalBtn').innerText = 'Shto Synimin';
+            document.getElementById('cancelGoalBtn').hidden = true;
+        }
+
+        function saveGoal() {
+            const title = document.getElementById('newGoalTitle').value.trim();
+            const target = parseFloat(document.getElementById('newGoalTarget').value);
+            const saved = Math.max(0, parseFloat(document.getElementById('newGoalSaved').value) || 0);
+            if (!title || isNaN(target) || target <= 0) return;
+            if (editGoalId !== null) {
+                const g = goals.find(x => x.id === editGoalId);
+                if (g) { g.title = title; g.target = target; g.saved = saved; }
+            } else {
+                goals.push({ id: Date.now(), title: title, target: target, saved: saved });
+            }
+            cancelEditGoal();
+            renderGoals();
+        }
+
+        function deleteGoal(id) {
+            if (armedDelete !== id) {
+                armedDelete = id;
+                renderGoals();
+                setTimeout(() => { if (armedDelete === id) { armedDelete = null; renderGoals(); } }, 4000);
+                return;
+            }
+            armedDelete = null;
+            goals = goals.filter(g => g.id !== id);
+            if (editGoalId === id) cancelEditGoal();
+            renderGoals();
+        }
+
+        let resetArmed = false;
+        function resetAllData() {
+            const b = document.getElementById('resetAllBtn');
+            if (!resetArmed) {
+                resetArmed = true;
+                b.innerText = 'Shtyp përsëri për ta konfirmuar';
+                setTimeout(() => { resetArmed = false; b.innerText = '🔄 Ktheji të Gjitha Kursimet në 0 €'; }, 4000);
+                return;
+            }
+            resetArmed = false;
+            b.innerText = '🔄 Ktheji të Gjitha Kursimet në 0 €';
+            goals.forEach(g => g.saved = 0);
+            renderGoals();
+        }
+
+        window.onload = renderGoals;
+    </script>
+</body>
+</html>
